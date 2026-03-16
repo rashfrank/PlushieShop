@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Order Placed — Retro Store{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'checkout.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <section class="success-page">
+        <div class="success-icon">&#10003;</div>
+        <p class="eyebrow">Thank you!</p>
+        <h1 class="title">Order placed successfully</h1>
+        <p class="subtitle">We'll send a confirmation to your email shortly. Your plushies are on their way!</p>
+        <div class="success-actions">
+            <a class="btn btn--primary" href="/catalog/">Continue shopping</a>
+            {% if user.is_authenticated %}
+            <a class="btn btn--ghost" href="/profile/">View my orders</a>
+            {% endif %}
+        </div>
+    </section>
+</div>
+{% endblock %}

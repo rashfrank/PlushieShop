@@ -1,0 +1,215 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Profile — Retro Store{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'profile.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container profile-container">
+
+    <!-- HERO -->
+    <section class="profile-hero">
+        <div class="profile-avatar">
+            <span class="profile-avatar__letter">{{ user.username|first|upper }}</span>
+        </div>
+        <div class="profile-hero__info">
+            <p class="eyebrow">Your account</p>
+            <h1 class="title">{{ user.username }}</h1>
+            <p class="subtitle">{{ user.email }}</p>
+        </div>
+        <a class="btn btn--ghost profile-logout" href="/account/logout/">Log Out</a>
+    </section>
+
+    <!-- TABS -->
+    <div class="profile-tabs">
+        <button class="profile-tab active" data-tab="info">Account Info</button>
+        <button class="profile-tab" data-tab="orders">My Orders</button>
+        <button class="profile-tab" data-tab="settings">Settings</button>
+    </div>
+
+    <!-- TAB: INFO -->
+    <section class="profile-panel active" id="tab-info">
+        <div class="profile-grid">
+
+            <div class="profile-card">
+                <h2 class="profile-card__title">Personal Details</h2>
+
+                <form class="profile-form" method="POST" action="/profile/update/">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label class="form-label">Username</label>
+                        <input class="form-input" type="text" name="username" value="{{ user.username }}" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input class="form-input" type="email" name="email" value="{{ user.email }}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">First name</label>
+                        <input class="form-input" type="text" name="first_name" value="{{ user.first_name }}" placeholder="Not set">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Last name</label>
+                        <input class="form-input" type="text" name="last_name" value="{{ user.last_name }}" placeholder="Not set">
+                    </div>
+                    <button class="btn btn--primary" type="submit" style="width:auto;padding:0 24px;">Save changes</button>
+                </form>
+            </div>
+
+            <div class="profile-card">
+                <h2 class="profile-card__title">Account Stats</h2>
+
+                <div class="profile-stats">
+                    <div class="profile-stat">
+                        <span class="profile-stat__value">{{ orders|length }}</span>
+                        <span class="profile-stat__label">Orders placed</span>
+                    </div>
+                    <div class="profile-stat">
+                        <span class="profile-stat__value">
+                            {% if orders %}
+                                ${% with total=0 %}{% for o in orders %}{% endfor %}
+                                {{ orders.0.total_price }}{% endwith %}
+                            {% else %}$0{% endif %}
+                        </span>
+                        <span class="profile-stat__label">Last order</span>
+                    </div>
+                    <div class="profile-stat">
+                        <span class="profile-stat__value">
+                            {% if user.date_joined %}{{ user.date_joined|date:"Y" }}{% else %}—{% endif %}
+                        </span>
+                        <span class="profile-stat__label">Member since</span>
+                    </div>
+                </div>
+
+                <div class="profile-card__divider"></div>
+
+                <h3 class="profile-card__subtitle">Change Password</h3>
+                <form class="profile-form" method="POST" action="/profile/change-password/">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label class="form-label">Current password</label>
+                        <input class="form-input" type="password" name="old_password" placeholder="••••••••">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">New password</label>
+                        <input class="form-input" type="password" name="new_password" placeholder="••••••••">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Confirm new password</label>
+                        <input class="form-input" type="password" name="confirm_password" placeholder="••••••••">
+                    </div>
+                    <button class="btn btn--ghost" type="submit" style="width:auto;padding:0 24px;margin-top:0;">Update password</button>
+                </form>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- TAB: ORDERS -->
+    <section class="profile-panel" id="tab-orders">
+        <div class="profile-card">
+            <h2 class="profile-card__title">Order History</h2>
+
+            {% if orders %}
+            <div class="orders-list">
+                {% for order in orders %}
+                <div class="order-row">
+                    <div class="order-row__id">
+                        <span class="order-row__badge">#{{ order.id }}</span>
+                    </div>
+                    <div class="order-row__date">
+                        <span class="order-row__label">Date</span>
+                        <span>{{ order.created_at|date:"d M Y" }}</span>
+                    </div>
+                    <div class="order-row__total">
+                        <span class="order-row__label">Total</span>
+                        <span class="order-row__price">${{ order.total_price }}</span>
+                    </div>
+                    <div class="order-row__status">
+                        <span class="status-badge status-badge--delivered">Delivered</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="orders-empty">
+                <p class="orders-empty__icon">&#128230;</p>
+                <p class="orders-empty__text">No orders yet.</p>
+                <a class="btn btn--primary" href="/catalog/" style="display:inline-block;width:auto;padding:0 24px;text-align:center;line-height:46px;">Browse catalog</a>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- TAB: SETTINGS -->
+    <section class="profile-panel" id="tab-settings">
+        <div class="profile-grid">
+
+            <div class="profile-card">
+                <h2 class="profile-card__title">Notifications</h2>
+                <div class="settings-list">
+                    <label class="setting-row">
+                        <div>
+                            <p class="setting-row__name">Order updates</p>
+                            <p class="setting-row__desc">Status changes, shipping info</p>
+                        </div>
+                        <label class="toggle">
+                            <input type="checkbox" checked>
+                            <span class="toggle__slider"></span>
+                        </label>
+                    </label>
+                    <label class="setting-row">
+                        <div>
+                            <p class="setting-row__name">New arrivals</p>
+                            <p class="setting-row__desc">Get notified about new plushes</p>
+                        </div>
+                        <label class="toggle">
+                            <input type="checkbox">
+                            <span class="toggle__slider"></span>
+                        </label>
+                    </label>
+                    <label class="setting-row">
+                        <div>
+                            <p class="setting-row__name">Promotions</p>
+                            <p class="setting-row__desc">Sales and discount codes</p>
+                        </div>
+                        <label class="toggle">
+                            <input type="checkbox" checked>
+                            <span class="toggle__slider"></span>
+                        </label>
+                    </label>
+                </div>
+            </div>
+
+            <div class="profile-card">
+                <h2 class="profile-card__title">Danger Zone</h2>
+                <p class="profile-card__text">Once you delete your account, there is no going back. Please be certain.</p>
+                <button class="btn btn--danger" type="button" onclick="confirmDelete()">Delete account</button>
+            </div>
+
+        </div>
+    </section>
+
+</div>
+
+<script>
+// Tab switching
+document.querySelectorAll('.profile-tab').forEach(tab => {
+    tab.addEventListener('click', function () {
+        document.querySelectorAll('.profile-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.profile-panel').forEach(p => p.classList.remove('active'));
+        this.classList.add('active');
+        document.getElementById('tab-' + this.dataset.tab).classList.add('active');
+    });
+});
+
+function confirmDelete() {
+    if (confirm('Are you sure you want to delete your account? This cannot be undone.')) {
+        window.location.href = '/profile/delete/';
+    }
+}
+</script>
+{% endblock %}

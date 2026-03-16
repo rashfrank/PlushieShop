@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Catalog — Plushes Retro Store{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'catalog.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container layout">
+
+    <!-- SIDEBAR FILTERS -->
+    <aside class="sidebar">
+
+        <button class="sidebar-toggle" id="sidebar-toggle">&#9660; Show filters</button>
+
+        <div class="sidebar__blocks" id="sidebar-blocks">
+        <form method="GET" action="/catalog/" id="filter-form">
+
+            {% if search_query %}
+            <input type="hidden" name="q" value="{{ search_query }}">
+            {% endif %}
+
+            <div class="sidebar__block">
+                <h3 class="sidebar__title">Games</h3>
+                {% for game in all_games %}
+                <label class="check">
+                    <input type="checkbox" name="game" value="{{ game }}"
+                        {% if game in selected_games %}checked{% endif %}
+                        onchange="document.getElementById('filter-form').submit()">
+                    <span>{{ game }}</span>
+                </label>
+                {% endfor %}
+            </div>
+
+            <div class="sidebar__block">
+                <h3 class="sidebar__title">Availability</h3>
+                <label class="check">
+                    <input type="checkbox" name="status" value="In stock"
+                        {% if "In stock" in selected_statuses %}checked{% endif %}
+                        onchange="document.getElementById('filter-form').submit()">
+                    <span>In stock</span>
+                </label>
+                <label class="check">
+                    <input type="checkbox" name="status" value="Preorder"
+                        {% if "Preorder" in selected_statuses %}checked{% endif %}
+                        onchange="document.getElementById('filter-form').submit()">
+                    <span>Preorder</span>
+                </label>
+            </div>
+
+            <div class="sidebar__block">
+                <h3 class="sidebar__title">Price</h3>
+                <div class="minmax">
+                    <input class="input" type="number" name="price_min" placeholder="Min"
+                        value="{{ price_min }}" min="0">
+                    <input class="input" type="number" name="price_max" placeholder="Max"
+                        value="{{ price_max }}" min="0">
+                </div>
+                <button class="btn" type="submit">Apply</button>
+            </div>
+
+            <div class="sidebar__block">
+                <a class="ghostbtn" href="/catalog/">Reset filters</a>
+            </div>
+
+        </form>
+        </div>
+    </aside>
+
+    <!-- CONTENT -->
+    <section class="content">
+        <div class="content__head">
+            <div>
+                <p class="eyebrow">Collection</p>
+                <h1 class="title">Plushes</h1>
+                {% if search_query %}
+                    <p class="subtitle">Results for: "{{ search_query }}"</p>
+                {% else %}
+                    <p class="subtitle">Soft friends, clean design, retro vibe.</p>
+                {% endif %}
+            </div>
+
+            <div class="content__actions">
+                <p class="results-count">{{ total_count }} products</p>
+                <form method="GET" action="/catalog/" id="sort-form">
+                    {% if search_query %}<input type="hidden" name="q" value="{{ search_query }}">{% endif %}
+                    {% for game in selected_games %}<input type="hidden" name="game" value="{{ game }}">{% endfor %}
+                    {% for st in selected_statuses %}<input type="hidden" name="status" value="{{ st }}">{% endfor %}
+                    {% if price_min %}<input type="hidden" name="price_min" value="{{ price_min }}">{% endif %}
+                    {% if price_max %}<input type="hidden" name="price_max" value="{{ price_max }}">{% endif %}
+                    <input type="hidden" name="page" value="1">
+                    <select class="select" name="sort" onchange="document.getElementById('sort-form').submit()">
+                        <option value="featured" {% if sort == "featured" %}selected{% endif %}>Featured</option>
+                        <option value="newest" {% if sort == "newest" %}selected{% endif %}>Newest</option>
+                        <option value="popular" {% if sort == "popular" %}selected{% endif %}>Most Popular</option>
+                        <option value="price_asc" {% if sort == "price_asc" %}selected{% endif %}>Price: Low &#8594; High</option>
+                        <option value="price_desc" {% if sort == "price_desc" %}selected{% endif %}>Price: High &#8594; Low</option>
+                    </select>
+                </form>
+            </div>
+        </div>
+
+        <!-- GRID -->
+        <div class="grid">
+            {% for product in products %}
+            <article class="p-card">
+                <a class="p-card__media" href="/product/{{ product.id }}/">
+                    <img src="{% static product.image %}" alt="{{ product.name }}" loading="lazy">
+                </a>
+                <div class="p-card__body">
+                    <p class="p-card__game">{{ product.game }}</p>
+                    <h3 class="p-card__title">{{ product.name }}</h3>
+                    <div class="p-card__meta">
+                        <span class="p-price">${{ product.price }}</span>
+                        <span class="p-tag {% if product.status == 'In stock' %}p-tag--stock{% endif %}">{{ product.status }}</span>
+                        <form method="POST" action="/cart/add/{{ product.id }}/">
+                            {% csrf_token %}
+                            <button class="p-add" type="submit">Add</button>
+                        </form>
+                    </div>
+                </div>
+            </article>
+            {% empty %}
+            <div class="empty-state">
+                <p class="empty-state__icon">&#128269;</p>
+                <p class="empty-state__text">No products found.</p>
+                <a class="ghostbtn" href="/catalog/" style="width:auto;padding:0 20px;">Reset filters</a>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- PAGINATION -->
+        {% if total_pages > 1 %}
+        <nav class="pagination">
+            {% if current_page > 1 %}
+            <a class="page-btn" href="?{{ pagination_base }}&page={{ current_page|add:'-1' }}">&#8592;</a>
+            {% else %}
+            <span class="page-btn page-btn--disabled">&#8592;</span>
+            {% endif %}
+
+            {% for p in page_range %}
+                {% if p == '...' %}
+                <span class="page-btn page-btn--dots">&#8230;</span>
+                {% else %}
+                    {% if p == current_page %}
+                    <span class="page-btn active">{{ p }}</span>
+                    {% else %}
+                    <a class="page-btn" href="?{{ pagination_base }}&page={{ p }}">{{ p }}</a>
+                    {% endif %}
+                {% endif %}
+            {% endfor %}
+
+            {% if current_page < total_pages %}
+            <a class="page-btn" href="?{{ pagination_base }}&page={{ current_page|add:'1' }}">&#8594;</a>
+            {% else %}
+            <span class="page-btn page-btn--disabled">&#8594;</span>
+            {% endif %}
+        </nav>
+        {% endif %}
+
+    </section>
+</div>
+{% endblock %}

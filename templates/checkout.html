@@ -1,0 +1,216 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Checkout — Retro Store{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'checkout.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    <nav class="breadcrumbs">
+        <a href="/">Home</a><span>/</span>
+        <a href="/cart/">Cart</a><span>/</span>
+        <span>Checkout</span>
+    </nav>
+
+    <section class="cart-head">
+        <div>
+            <p class="eyebrow">Final step</p>
+            <h1 class="title">Checkout</h1>
+            <p class="subtitle">Fill in your details to complete the order.</p>
+        </div>
+        <a class="ghost-link" href="/cart/">Back to cart</a>
+    </section>
+
+    <div class="checkout-layout">
+
+        <!-- FORM -->
+        <div class="checkout-form-wrap">
+
+            <div class="checkout-section">
+                <h2 class="checkout-section__title">Contact Information</h2>
+                <form method="POST" action="/checkout/" id="checkout-form">
+                    {% csrf_token %}
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">First name</label>
+                            <input class="form-input" type="text" name="first_name" placeholder="John" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Last name</label>
+                            <input class="form-input" type="text" name="last_name" placeholder="Doe" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input class="form-input" type="email" name="email" placeholder="you@example.com"
+                            value="{% if user.is_authenticated %}{{ user.email }}{% endif %}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Phone</label>
+                        <input class="form-input" type="tel" name="phone" placeholder="+7 (999) 000-00-00">
+                    </div>
+                </form>
+            </div>
+
+            <div class="checkout-section">
+                <h2 class="checkout-section__title">Shipping Address</h2>
+
+                <div class="form-group">
+                    <label class="form-label">Country</label>
+                    <select class="form-input form-select" name="country" form="checkout-form" required>
+                        <option value="">Select country…</option>
+                        <option value="kz">Kazakhstan</option>
+                        <option value="ru">Russia</option>
+                        <option value="us">United States</option>
+                        <option value="de">Germany</option>
+                        <option value="gb">United Kingdom</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">City</label>
+                        <input class="form-input" type="text" name="city" placeholder="Almaty" form="checkout-form" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">ZIP / Postal code</label>
+                        <input class="form-input" type="text" name="zip" placeholder="050000" form="checkout-form">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Street address</label>
+                    <input class="form-input" type="text" name="address" placeholder="123 Main St" form="checkout-form" required>
+                </div>
+            </div>
+
+            <div class="checkout-section">
+                <h2 class="checkout-section__title">Payment</h2>
+
+                <div class="payment-methods">
+                    <label class="payment-option">
+                        <input type="radio" name="payment" value="card" checked form="checkout-form">
+                        <span class="payment-option__icon">&#128179;</span>
+                        <span>Credit / Debit card</span>
+                    </label>
+                    <label class="payment-option">
+                        <input type="radio" name="payment" value="paypal" form="checkout-form">
+                        <span class="payment-option__icon">&#128181;</span>
+                        <span>PayPal</span>
+                    </label>
+                    <label class="payment-option">
+                        <input type="radio" name="payment" value="crypto" form="checkout-form">
+                        <span class="payment-option__icon">&#128184;</span>
+                        <span>Crypto</span>
+                    </label>
+                </div>
+
+                <div class="card-fields" id="card-fields">
+                    <div class="form-group">
+                        <label class="form-label">Card number</label>
+                        <input class="form-input" type="text" placeholder="0000 0000 0000 0000" maxlength="19" id="card-number">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Expiry</label>
+                            <input class="form-input" type="text" placeholder="MM / YY" maxlength="7" id="card-expiry">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">CVV</label>
+                            <input class="form-input" type="password" placeholder="•••" maxlength="4" id="card-cvv">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- SUMMARY -->
+        <aside class="summary">
+            <div class="summary__card">
+                <h2 class="summary__title">Order Summary</h2>
+
+                <div class="checkout-items">
+                    {% for item in items %}
+                    <div class="checkout-item">
+                        <div class="checkout-item__img">
+                            <img src="{% static item.image %}" alt="{{ item.name }}">
+                            <span class="checkout-item__qty">{{ item.quantity }}</span>
+                        </div>
+                        <div class="checkout-item__info">
+                            <p class="checkout-item__name">{{ item.name }}</p>
+                            <p class="checkout-item__variant">{{ item.material }} · {{ item.size }}</p>
+                        </div>
+                        <p class="checkout-item__price">${{ item.item_total }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="summary__divider"></div>
+
+                <div class="summary__row">
+                    <span>Subtotal</span><span>${{ subtotal }}</span>
+                </div>
+                <div class="summary__row">
+                    <span>Shipping</span><span>${{ shipping }}</span>
+                </div>
+                {% if discount %}
+                <div class="summary__row summary__row--discount">
+                    <span>Discount</span><span>-${{ discount }}</span>
+                </div>
+                {% endif %}
+
+                <div class="summary__divider"></div>
+
+                <div class="summary__row summary__row--total">
+                    <span>Total</span><span>${{ total }}</span>
+                </div>
+
+                <button class="btn btn--primary" type="submit" form="checkout-form">
+                    Place order &rarr;
+                </button>
+
+                <p class="summary__note">
+                    By placing your order you agree to our Terms &amp; Privacy Policy.
+                    Your payment info is never stored.
+                </p>
+            </div>
+        </aside>
+
+    </div>
+</div>
+
+<script>
+// Форматирование карты
+const cardInput = document.getElementById('card-number');
+if (cardInput) {
+    cardInput.addEventListener('input', function () {
+        let v = this.value.replace(/\D/g, '').substring(0, 16);
+        this.value = v.replace(/(.{4})/g, '$1 ').trim();
+    });
+}
+const expiryInput = document.getElementById('card-expiry');
+if (expiryInput) {
+    expiryInput.addEventListener('input', function () {
+        let v = this.value.replace(/\D/g, '').substring(0, 4);
+        if (v.length >= 3) v = v.substring(0, 2) + ' / ' + v.substring(2);
+        this.value = v;
+    });
+}
+// Переключение методов оплаты
+document.querySelectorAll('input[name="payment"]').forEach(radio => {
+    radio.addEventListener('change', function () {
+        const fields = document.getElementById('card-fields');
+        if (fields) fields.style.display = this.value === 'card' ? 'block' : 'none';
+    });
+});
+</script>
+{% endblock %}

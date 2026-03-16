@@ -1,0 +1,137 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Retro Plush Store{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    {% block extra_css %}{% endblock %}
+    <style>
+        /* HEADER ADAPTIVE — overrides everything */
+        @media (max-width: 768px) {
+            .nav { display: none !important; }
+            .search { display: none !important; }
+            .burger { display: flex !important; }
+            .header__row {
+                display: flex !important;
+                justify-content: space-between !important;
+                align-items: center !important;
+                grid-template-columns: unset !important;
+            }
+        }
+        @media (min-width: 769px) {
+            .burger { display: none !important; }
+            .mobile-nav { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <div class="container header__row">
+
+        <a class="logo" href="/">
+            <img src="{% static 'image/logo1.svg' %}" alt="Logo">
+        </a>
+
+        <!-- Desktop nav -->
+        <nav class="nav">
+            <a class="nav__link" href="/catalog/">Catalog</a>
+            {% if user.is_authenticated %}
+                <a class="nav__link" href="/profile/">Profile</a>
+                <a class="nav__link" href="/account/logout/">Log Out</a>
+            {% else %}
+                <a class="nav__link" href="/account/">Log In</a>
+            {% endif %}
+        </nav>
+
+        <!-- Desktop search -->
+        <form class="search" method="GET" action="/catalog/">
+            <input type="text" name="q" placeholder="Search plushes, games…" value="{{ request.GET.q }}">
+            <button type="submit">Search</button>
+        </form>
+
+        <!-- Cart (always visible) -->
+        <a class="iconbtn" href="/cart/">
+            <span class="iconbtn__badge">{{ cart_items_count }}</span>
+            <img src="{% static 'image/cart.png' %}" alt="Cart">
+        </a>
+
+        <!-- Burger (mobile only) -->
+        <button class="burger" id="burger" aria-label="Menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+    </div>
+
+    <!-- Mobile nav drawer -->
+    <nav class="mobile-nav" id="mobile-nav">
+        <a class="nav__link" href="/catalog/">Catalog</a>
+        {% if user.is_authenticated %}
+            <a class="nav__link" href="/profile/">Profile</a>
+            <a class="nav__link" href="/account/logout/">Log Out</a>
+        {% else %}
+            <a class="nav__link" href="/account/">Log In</a>
+        {% endif %}
+        <form class="search" method="GET" action="/catalog/" style="max-width:100%;margin-top:8px;">
+            <input type="text" name="q" placeholder="Search plushes, games…" value="{{ request.GET.q }}">
+            <button type="submit">Search</button>
+        </form>
+    </nav>
+</header>
+
+<main class="page">
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+    <div class="container footer__grid">
+        <div>
+            <img src="{% static 'image/logo2.svg' %}" alt="logo">
+            <p class="footer__text">Small drops, cozy merch, and clean retro design.</p>
+        </div>
+        <div>
+            <h3 class="footer__title">About</h3>
+            <a href="#">About Us</a>
+            <a href="#">Careers</a>
+            <a href="#">Press</a>
+        </div>
+        <div>
+            <h3 class="footer__title">Support</h3>
+            <a href="#">Help</a>
+            <a href="#">Shipping</a>
+            <a href="#">Returns</a>
+        </div>
+        <div>
+            <h3 class="footer__title">Legal</h3>
+            <a href="#">Privacy</a>
+            <a href="#">Cookies</a>
+        </div>
+    </div>
+</footer>
+
+<script>
+const burger = document.getElementById('burger');
+const mobileNav = document.getElementById('mobile-nav');
+
+burger.addEventListener('click', () => {
+    burger.classList.toggle('is-open');
+    mobileNav.classList.toggle('is-open');
+});
+
+// Sidebar toggle
+const sidebarToggle = document.getElementById('sidebar-toggle');
+const sidebarBlocks = document.getElementById('sidebar-blocks');
+if (sidebarToggle && sidebarBlocks) {
+    sidebarToggle.addEventListener('click', () => {
+        const isOpen = sidebarBlocks.classList.toggle('is-open');
+        sidebarToggle.textContent = isOpen ? '▲ Hide filters' : '▼ Show filters';
+    });
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} — Retro Store{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'product.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    <nav class="breadcrumbs">
+        <a href="/">Home</a>
+        <span>/</span>
+        <a href="/catalog/">Catalog</a>
+        <span>/</span>
+        <span>{{ product.name }}</span>
+    </nav>
+
+    <section class="product">
+        <div class="product__gallery">
+
+            <!-- Главное изображение -->
+            <div class="product__main-image">
+                <img id="main-img" src="{% static product.image %}" alt="{{ product.name }}">
+            </div>
+
+            <!-- Миниатюры -->
+            <div class="product__thumbs">
+                <!-- Первая миниатюра — основное фото -->
+                <div class="thumb is-active" onclick="switchImage(this, '{% static product.image %}')">
+                    <img src="{% static product.image %}" alt="{{ product.name }}">
+                </div>
+
+                <!-- Дополнительные фото из БД -->
+                {% for img in product.images %}
+                <div class="thumb" onclick="switchImage(this, '{% static img %}')">
+                    <img src="{% static img %}" alt="{{ product.name }}">
+                </div>
+                {% endfor %}
+            </div>
+
+        </div>
+
+        <div class="product__info">
+            <p class="product__eyebrow">
+                {{ product.specifications.Collection|default:"Retro Collection" }}
+            </p>
+
+            <h1 class="product__title">{{ product.name }}</h1>
+
+            <div class="product__rating">
+                <span class="stars">★★★★★</span>
+                <span class="rating-text">4.9 · 26 reviews</span>
+            </div>
+
+            <div class="product__price-row">
+                <span class="product__price">${{ product.price }}</span>
+                <span class="product__old-price">$39</span>
+                <span class="product__badge">Sale</span>
+            </div>
+
+            <p class="product__status in-stock">{{ product.status }}</p>
+
+            <p class="product__desc">{{ product.description }}</p>
+
+            <div class="product__meta">
+                {% for key, value in product.specifications.items %}
+                <div class="meta-item">
+                    <span class="meta-label">{{ key }}:</span>
+                    <span class="meta-value">{{ value }}</span>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="product__purchase">
+                <div class="qty-box">
+                    <label class="qty-label" for="qty">Quantity</label>
+                    <input id="qty" class="qty-input" type="number" min="1" value="1">
+                </div>
+
+                <div class="product__actions">
+                    <form method="POST" action="/cart/add/{{ product.id }}/">
+                        {% csrf_token %}
+                        <button class="btn btn--primary" type="submit">Add to cart</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="product__extra">
+                <div class="extra-card">
+                    <h3>Shipping</h3>
+                    <p>Ships in 2–4 business days. Gift-ready packaging included.</p>
+                </div>
+                <div class="extra-card">
+                    <h3>Returns</h3>
+                    <p>Easy returns within 14 days if the product is unused.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="details">
+        <div class="details__card">
+            <h2 class="section-title">Description</h2>
+            <p>{{ product.description }}</p>
+        </div>
+        <div class="details__card">
+            <h2 class="section-title">Details</h2>
+            <ul class="details-list">
+                {% for detail in product.details %}
+                    <li>{{ detail }}</li>
+                {% empty %}
+                    <li>No details available.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </section>
+
+    <section class="related">
+        <div class="section-head">
+            <h2 class="section-title">Related products</h2>
+            <a class="section-link" href="/catalog/">View all</a>
+        </div>
+        <div class="grid">
+            {% for item in related_products %}
+            <article class="p-card">
+                <a class="p-card__media" href="/product/{{ item.id }}/">
+                    <img src="{% static item.image %}" alt="{{ item.name }}">
+                </a>
+                <div class="p-card__body">
+                    <h3 class="p-card__title">{{ item.name }}</h3>
+                    <div class="p-card__meta">
+                        <span class="p-price">${{ item.price }}</span>
+                        <span class="p-tag">{{ item.status }}</span>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+
+</div>
+
+<script>
+function switchImage(thumbEl, src) {
+    // Обновляем главное фото
+    const mainImg = document.getElementById('main-img');
+    mainImg.style.opacity = '0';
+    setTimeout(() => {
+        mainImg.src = src;
+        mainImg.style.opacity = '1';
+    }, 150);
+
+    // Убираем активный класс со всех миниатюр
+    document.querySelectorAll('.thumb').forEach(t => t.classList.remove('is-active'));
+    thumbEl.classList.add('is-active');
+}
+</script>
+{% endblock %}
